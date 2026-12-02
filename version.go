@@ -17,4 +17,9 @@
 
 package bai2
 
-var Version = "v1.1.1"
+// Version is the version of bai2. Release builds set it from the git tag with
+//
+//	-ldflags "-X github.com/moov-io/bai2.Version=vX.Y.Z"
+//
+// The value is "dev" for builds that do not set it.
+var Version = "dev"
