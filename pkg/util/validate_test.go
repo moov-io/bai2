@@ -43,3 +43,77 @@ func TestValidateTime(t *testing.T) {
 	require.False(t, ValidateTime("2401"))
 	require.False(t, ValidateTime("9998"))
 }
+
+func TestValidateFundsType(t *testing.T) {
+	tests := []struct {
+		input string
+		want  bool
+	}{
+		{"0", true}, {"1", true}, {"2", true}, {"Z", true}, {"V", true}, {"S", true}, {"D", true},
+		{"", false}, {"3", false}, {"z", false}, {"v", false}, {"s", false}, {"d", false},
+		{"ZZ", false}, {"01", false}, {" 0", false}, {"0 ", false},
+	}
+	for _, tt := range tests {
+		t.Run("input="+tt.input, func(t *testing.T) {
+			require.Equal(t, tt.want, ValidateFundsType(tt.input))
+		})
+	}
+}
+
+func TestValidateAmount(t *testing.T) {
+	tests := []struct {
+		input string
+		want  bool
+	}{
+		{"0", true}, {"5", true}, {"123", true}, {"-123", true}, {"+123", true},
+		{"-0", true}, {"00012", true}, {"9223372036854775808999", true},
+		{"", false}, {"-", false}, {"+", false}, {"--1", false}, {"+-1", false},
+		{"1.5", false}, {"1,5", false}, {"abc", false}, {"12a", false}, {"1 2", false},
+		{" 1", false}, {"1 ", false}, {"1\n", false}, {"１２", false},
+	}
+	for _, tt := range tests {
+		t.Run("input="+tt.input, func(t *testing.T) {
+			require.Equal(t, tt.want, ValidateAmount(tt.input))
+		})
+	}
+}
+
+func TestValidateCurrencyCode(t *testing.T) {
+	tests := []struct {
+		input string
+		want  bool
+	}{
+		{"USD", true}, {"usd", true}, {"Usd", true}, {"EUR", true},
+		{"", false}, {"US", false}, {"USDD", false}, {"U1D", false}, {"US ", false},
+		{"123", false}, {"US\n", false}, {"ÜSD", false},
+	}
+	for _, tt := range tests {
+		t.Run("input="+tt.input, func(t *testing.T) {
+			require.Equal(t, tt.want, ValidateCurrencyCode(tt.input))
+		})
+	}
+}
+
+func TestValidateTypeCode(t *testing.T) {
+	tests := []struct {
+		input string
+		want  bool
+	}{
+		{"010", true}, {"000", true}, {"999", true}, {"475", true},
+		{"", false}, {"01", false}, {"0100", false}, {"abc", false}, {"-10", false},
+		{"+10", false}, {"01 ", false}, {"01\n", false}, {"０１０", false},
+	}
+	for _, tt := range tests {
+		t.Run("input="+tt.input, func(t *testing.T) {
+			require.Equal(t, tt.want, ValidateTypeCode(tt.input))
+		})
+	}
+}
+
+func TestValidateTimeRejectsMalformedInput(t *testing.T) {
+	for _, input := range []string{"ab12", "12ab", "12:3", "0060", "2460", "1 00", "-100", "10 0", "99999", "0000 "} {
+		t.Run("input="+input, func(t *testing.T) {
+			require.False(t, ValidateTime(input))
+		})
+	}
+}
