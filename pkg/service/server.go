@@ -63,9 +63,8 @@ func bootHTTPServer(name string, routes *mux.Router, errs chan<- error, logger l
 		Addr:    config.Bind.Address,
 		Handler: routes,
 		TLSConfig: &tls.Config{
-			InsecureSkipVerify:       false,
-			PreferServerCipherSuites: true,
-			MinVersion:               tls.VersionTLS12,
+			InsecureSkipVerify: false,
+			MinVersion:         tls.VersionTLS12,
 		},
 		ReadTimeout:       30 * time.Second,
 		ReadHeaderTimeout: 30 * time.Second,
