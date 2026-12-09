@@ -111,7 +111,7 @@ func TestValidateTypeCode(t *testing.T) {
 }
 
 func TestValidateTimeRejectsMalformedInput(t *testing.T) {
-	for _, input := range []string{"ab12", "12ab", "12:3", "0060", "2460", "1 00", "-100", "10 0", "99999", "0000 "} {
+	for _, input := range []string{"ab12", "12ab", "12:3", "0060", "2460", "1 00", "-100", "+100", "+000", "12+5", "1+30", "12-5", "10 0", "99999", "0000 "} {
 		t.Run("input="+input, func(t *testing.T) {
 			require.False(t, ValidateTime(input))
 		})

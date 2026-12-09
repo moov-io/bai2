@@ -19,12 +19,13 @@ func WriteBuffer(total, buf *bytes.Buffer, input string, maxLen int64) {
 
 		elements := strings.Split(input, ",")
 		newInput := ""
+		pending := false
 
 		for _, elm := range elements {
 
 			newSize := int64(buf.Len() + len(newInput) + len(elm) + 2)
 			if newSize > maxLen {
-				if newInput == "" {
+				if !pending {
 					org := buf.String()
 					org = org[:len(org)-1] + "/" + "\n"
 					total.WriteString(org)
@@ -38,16 +39,18 @@ func WriteBuffer(total, buf *bytes.Buffer, input string, maxLen int64) {
 
 				buf.WriteString(fmt.Sprintf("%s,", ContinuationCode))
 				newInput = elm
+				pending = true
 			} else {
-				if newInput == "" {
+				if !pending {
 					newInput = elm
+					pending = true
 				} else {
 					newInput = newInput + "," + elm
 				}
 			}
 		}
 
-		if len(newInput) > 0 {
+		if pending {
 			buf.WriteString(newInput)
 		}
 

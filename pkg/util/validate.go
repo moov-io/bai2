@@ -29,11 +29,13 @@ func ValidateTime(input string) bool {
 	if len(input) != 4 {
 		return false
 	}
-	hh, err1 := strconv.Atoi(input[:2])
-	mm, err2 := strconv.Atoi(input[2:])
-	if err1 != nil || err2 != nil {
-		return false
+	for _, c := range input {
+		if c < '0' || c > '9' {
+			return false
+		}
 	}
+	hh, _ := strconv.Atoi(input[:2])
+	mm, _ := strconv.Atoi(input[2:])
 	if hh == 24 {
 		return mm == 0
 	}
