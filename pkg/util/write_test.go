@@ -51,6 +51,16 @@ func TestWriteBuffer(t *testing.T) {
 			wantTotal: "16,aaaa/\n88,bbbb/\n88,cccc/\n",
 		},
 		{name: "interior empty fields are preserved", initial: "16,", input: "a,,b", maxLen: 80, wantBuf: "16,a,,b"},
+		{name: "leading empty field is preserved", initial: "16,", input: ",a", maxLen: 80, wantBuf: "16,,a"},
+		{name: "only empty fields are preserved", initial: "16,", input: ",", maxLen: 80, wantBuf: "16,,"},
+		{
+			name:      "overflow after a leading empty field keeps the field",
+			initial:   "16,",
+			input:     ",aaaaaaaaaa",
+			maxLen:    12,
+			wantBuf:   "88,aaaaaaaaaa",
+			wantTotal: "16,/\n",
+		},
 		{name: "trailing empty field is preserved", initial: "16,", input: "a,", maxLen: 80, wantBuf: "16,a,"},
 	}
 
