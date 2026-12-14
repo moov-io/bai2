@@ -76,7 +76,7 @@ var accountIdentifierCountExpression = regexp.MustCompile(`(?m:^(?:(?:03)|(?:16)
 // Sums the number of 03,16,88,49 records in the account. Maps to the NumberRecords field
 func (a *Account) SumRecords(opts ...int64) int64 {
 	acctString := a.String(opts...)
-	result := accountIdentifierCountExpression.FindAllStringSubmatch(acctString, 10000)
+	result := accountIdentifierCountExpression.FindAllStringSubmatch(acctString, -1)
 	return int64(len(result))
 }
 

@@ -6,6 +6,7 @@ package bai3
 
 import (
 	"os"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -55,4 +56,43 @@ func TestStrictControlTotals_StatusSummaryDetail(t *testing.T) {
 	err = NewFileWith(Options{StrictControlTotals: true}).Read(&tamperScan)
 	require.Error(t, err)
 	require.Contains(t, err.Error(), "record count 2 does not match computed 3")
+}
+
+func TestCreate_AccountWithMoreThan10000Records(t *testing.T) {
+	f := NewFile()
+	f.Sender = "122099999"
+	f.Receiver = "123456789"
+	f.FileCreatedDate = "150623"
+	f.FileCreatedTime = "0200"
+	f.FileIdNumber = "1"
+
+	account := Account{
+		AccountNumber: "0987654321",
+		CurrencyCode:  "GBP",
+		Summaries:     []AccountSummary{{TypeCode: "010", Amount: "500000"}},
+	}
+	// 03 + 10,000 16 records + 49 = 10,002 records in the account.
+	for i := 0; i < 10000; i++ {
+		account.Details = append(account.Details, Detail{
+			TypeCode:                "475",
+			Amount:                  "100",
+			CustomerReferenceNumber: strconv.Itoa(100000 + i),
+		})
+	}
+	f.Banks = []Bank{{
+		BankIdentification: "122099999",
+		GroupStatus:        1,
+		AsOfDate:           "150622",
+		AsOfDateModifier:   2,
+		Accounts:           []Account{account},
+	}}
+
+	require.NoError(t, f.Create())
+	require.Equal(t, int64(10002), f.Banks[0].Accounts[0].NumberRecords)
+	require.Equal(t, int64(10004), f.Banks[0].NumberOfRecords)
+	require.Equal(t, int64(10006), f.NumberOfRecords)
+
+	scan := util.NewScanner(strings.NewReader(f.String()))
+	parsed := NewFileWith(Options{StrictControlTotals: true})
+	require.NoError(t, parsed.Read(&scan))
 }

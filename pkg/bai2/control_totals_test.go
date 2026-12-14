@@ -7,6 +7,7 @@ package bai2
 import (
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -78,6 +79,48 @@ func TestStrictControlTotals_CreateRoundTrip(t *testing.T) {
 	file.Groups = []Group{*group}
 
 	require.NoError(t, file.Create())
+
+	scan := NewBai2Scanner(strings.NewReader(file.String()))
+	parsed := NewBai2With(Options{StrictControlTotals: true})
+	require.NoError(t, parsed.Read(&scan))
+}
+
+func TestCreate_AccountWithMoreThan10000Records(t *testing.T) {
+	file := NewBai2()
+	file.Sender = "122099999"
+	file.Receiver = "123456789"
+	file.FileCreatedDate = "040621"
+	file.FileCreatedTime = "0200"
+	file.FileIdNumber = "1"
+	file.VersionNumber = VersionBAI2
+
+	group := NewGroup()
+	group.Receiver = "031001234"
+	group.Originator = "122099999"
+	group.GroupStatus = 1
+	group.AsOfDate = "040620"
+
+	account := NewAccount()
+	account.AccountNumber = "0123456789"
+	account.Summaries = []AccountSummary{{
+		TypeCode: "010",
+		Amount:   "100",
+	}}
+	// 03 + 10,000 16 records + 49 = 10,002 records in the account.
+	for i := 0; i < 10000; i++ {
+		account.Details = append(account.Details, Detail{
+			TypeCode:                "475",
+			Amount:                  "100",
+			CustomerReferenceNumber: strconv.Itoa(100000 + i),
+		})
+	}
+	group.Accounts = []Account{*account}
+	file.Groups = []Group{*group}
+
+	require.NoError(t, file.Create())
+	require.Equal(t, int64(10002), file.Groups[0].Accounts[0].NumberRecords)
+	require.Equal(t, int64(10004), file.Groups[0].NumberOfRecords)
+	require.Equal(t, int64(10006), file.NumberOfRecords)
 
 	scan := NewBai2Scanner(strings.NewReader(file.String()))
 	parsed := NewBai2With(Options{StrictControlTotals: true})
