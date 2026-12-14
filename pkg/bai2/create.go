@@ -33,7 +33,11 @@ func (g *Group) create(recordLength int64) error {
 			return err
 		}
 		g.Accounts[i].AccountControlTotal = total
-		g.Accounts[i].NumberRecords = g.Accounts[i].SumRecords(recordLength)
+		n := g.Accounts[i].SumRecords(recordLength)
+		if n > maxAccountRecords {
+			return fmt.Errorf("account %s has more than %d records", g.Accounts[i].AccountNumber, maxAccountRecords)
+		}
+		g.Accounts[i].NumberRecords = n
 	}
 
 	total, err := g.sumAccountControlTotals()
