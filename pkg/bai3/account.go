@@ -73,10 +73,18 @@ func (r *Account) copyRecords() {
 
 var accountIdentifierCountExpression = regexp.MustCompile(`(?m:^(?:(?:03)|(?:16)|(?:49)|(?:88)))`)
 
-// Sums the number of 03,16,88,49 records in the account. Maps to the NumberRecords field
+// MaxAccountRecords is the largest number of 03, 16, 88 and 49 records that
+// one account can have. Create returns an error for an account with more records.
+const MaxAccountRecords = 10_000_000
+
+// maxAccountRecords is MaxAccountRecords. Tests can set a smaller value.
+var maxAccountRecords int64 = MaxAccountRecords
+
+// Sums the number of 03,16,88,49 records in the account. Maps to the NumberRecords field.
+// The count stops at one more than MaxAccountRecords.
 func (a *Account) SumRecords(opts ...int64) int64 {
 	acctString := a.String(opts...)
-	result := accountIdentifierCountExpression.FindAllStringSubmatch(acctString, -1)
+	result := accountIdentifierCountExpression.FindAllStringIndex(acctString, int(maxAccountRecords)+1)
 	return int64(len(result))
 }
 

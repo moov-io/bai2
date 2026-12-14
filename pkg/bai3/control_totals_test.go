@@ -96,3 +96,42 @@ func TestCreate_AccountWithMoreThan10000Records(t *testing.T) {
 	parsed := NewFileWith(Options{StrictControlTotals: true})
 	require.NoError(t, parsed.Read(&scan))
 }
+
+func newRecordLimitFile(details int) *File {
+	f := NewFile()
+	f.Sender = "122099999"
+	f.Receiver = "123456789"
+	f.FileCreatedDate = "150623"
+	f.FileCreatedTime = "0200"
+	f.FileIdNumber = "1"
+
+	account := Account{
+		AccountNumber: "0123456789",
+		CurrencyCode:  "GBP",
+		Summaries:     []AccountSummary{{TypeCode: "010", Amount: "500000"}},
+	}
+	for i := 0; i < details; i++ {
+		account.Details = append(account.Details, Detail{TypeCode: "475", Amount: "100", CustomerReferenceNumber: strconv.Itoa(100000 + i)})
+	}
+	f.Banks = []Bank{{BankIdentification: "122099999", GroupStatus: 1, AsOfDate: "150622", AsOfDateModifier: 2, Accounts: []Account{account}}}
+	return f
+}
+
+func TestCreate_AccountRecordLimit(t *testing.T) {
+	require.Equal(t, 10_000_000, MaxAccountRecords)
+
+	old := maxAccountRecords
+	maxAccountRecords = 5
+	t.Cleanup(func() { maxAccountRecords = old })
+
+	// 03 + 3 16 records + 49 = 5 records, which is at the limit.
+	atLimit := newRecordLimitFile(3)
+	require.NoError(t, atLimit.Create())
+	require.Equal(t, int64(5), atLimit.Banks[0].Accounts[0].NumberRecords)
+
+	// 03 + 4 16 records + 49 = 6 records, which is over the limit.
+	overLimit := newRecordLimitFile(4)
+	err := overLimit.Create()
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "account 0123456789 has more than 5 records")
+}
