@@ -6,6 +6,7 @@ package service_test
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"io"
 	"mime/multipart"
@@ -17,6 +18,7 @@ import (
 	"testing"
 
 	"github.com/gorilla/mux"
+	"github.com/moov-io/bai2/pkg/client"
 	"github.com/moov-io/bai2/pkg/lib"
 	"github.com/moov-io/bai2/pkg/service"
 	"github.com/stretchr/testify/assert"
@@ -308,4 +310,79 @@ func (suite *HandlersTest) TestFormat_ParseError() {
 	assert.Equal(suite.T(), http.StatusBadRequest, recorder.Code)
 	assert.Equal(suite.T(), recorder.Body.String(), `{"error":"first record is \"00,0004,1/\", want 01 file header"}
 `)
+}
+
+func (suite *HandlersTest) TestContentTypes() {
+	t := suite.T()
+
+	// GET /health
+	rec, req := suite.makeRequest(http.MethodGet, "/health", "")
+	suite.testServer.ServeHTTP(rec, req)
+	require.Equal(t, http.StatusOK, rec.Code)
+	assert.Equal(t, "application/json; charset=utf-8", rec.Header().Get("Content-Type"))
+
+	// POST /parse (success)
+	w, body := suite.getWriter(testFileName)
+	require.NoError(t, w.Close())
+	rec, req = suite.makeRequest(http.MethodPost, "/parse", body.String())
+	req.Header.Set("Content-Type", w.FormDataContentType())
+	suite.testServer.ServeHTTP(rec, req)
+	require.Equal(t, http.StatusOK, rec.Code)
+	assert.Equal(t, "application/json; charset=utf-8", rec.Header().Get("Content-Type"))
+
+	// POST /print (success)
+	w, body = suite.getWriter(testFileName)
+	require.NoError(t, w.Close())
+	rec, req = suite.makeRequest(http.MethodPost, "/print", body.String())
+	req.Header.Set("Content-Type", w.FormDataContentType())
+	suite.testServer.ServeHTTP(rec, req)
+	require.Equal(t, http.StatusOK, rec.Code)
+	assert.Equal(t, "text/plain; charset=utf-8", rec.Header().Get("Content-Type"))
+
+	// POST /format (success)
+	w, body = suite.getWriter(testFileName)
+	require.NoError(t, w.Close())
+	rec, req = suite.makeRequest(http.MethodPost, "/format", body.String())
+	req.Header.Set("Content-Type", w.FormDataContentType())
+	suite.testServer.ServeHTTP(rec, req)
+	require.Equal(t, http.StatusOK, rec.Code)
+	assert.Equal(t, "application/json; charset=utf-8", rec.Header().Get("Content-Type"))
+
+	// POST /parse (error)
+	w, body = suite.getWriter(parseErrorFileName)
+	require.NoError(t, w.Close())
+	rec, req = suite.makeRequest(http.MethodPost, "/parse", body.String())
+	req.Header.Set("Content-Type", w.FormDataContentType())
+	suite.testServer.ServeHTTP(rec, req)
+	require.Equal(t, http.StatusBadRequest, rec.Code)
+	assert.Equal(t, "application/json; charset=utf-8", rec.Header().Get("Content-Type"))
+}
+
+func (suite *HandlersTest) TestClient_Format() {
+	t := suite.T()
+
+	srv := httptest.NewServer(suite.testServer)
+	defer srv.Close()
+
+	cfg := client.NewConfiguration()
+	cfg.Servers = client.ServerConfigurations{{URL: srv.URL}}
+	apiClient := client.NewAPIClient(cfg)
+
+	for _, name := range []string{testFileName, "bai3/x9-mandatory.txt"} {
+		t.Run(name, func(t *testing.T) {
+			path := filepath.Join("..", "..", "test", "testdata", name)
+			f, err := os.Open(path)
+			require.NoError(t, err)
+			defer f.Close()
+
+			res, httpResp, err := apiClient.Bai2FilesAPI.Format(context.Background()).Input(f).Execute()
+			require.NoError(t, err)
+			require.NotNil(t, httpResp)
+			defer httpResp.Body.Close()
+			assert.Equal(t, http.StatusOK, httpResp.StatusCode)
+			assert.Contains(t, httpResp.Header.Get("Content-Type"), "application/json")
+			require.NotNil(t, res)
+			assert.NotEmpty(t, res.GetSender())
+		})
+	}
 }

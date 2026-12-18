@@ -202,10 +202,10 @@ By design, Bai2 **does not persist** any data about the files or entry details c
 
 ### Go library
 
-This project uses [Go Modules](https://go.dev/blog/using-go-modules). The current `master` branch requires Go 1.26 or newer. The v1.1.0 release requires Go 1.25.8 or newer. See [Golang's install instructions](https://golang.org/doc/install) for help setting up Go. Use a [tagged release](https://github.com/moov-io/bai2/releases/latest) in production.
+This project uses [Go Modules](https://go.dev/blog/using-go-modules). The current `master` branch and v1.1.4 release require Go 1.26 or newer. See [Golang's install instructions](https://golang.org/doc/install) for help setting up Go. Use a [tagged release](https://github.com/moov-io/bai2/releases/latest) in production.
 
 ```
-go get github.com/moov-io/bai2@v1.1.0
+go get github.com/moov-io/bai2@v1.1.4
 ```
 
 `Read` looks at the 01 Version Number and returns a BAI2 or BAI3 document:
@@ -271,7 +271,7 @@ go doc github.com/moov-io/bai2/pkg/bai3
 Install the `bai2` command with Go:
 
 ```
-go install github.com/moov-io/bai2/cmd/bai2@v1.1.0
+go install github.com/moov-io/bai2/cmd/bai2@v1.1.4
 ```
 
 You can also download a release archive from the [Releases](https://github.com/moov-io/bai2/releases) page, or build from source with `make build` (the binary is written to `bin/bai2`). You do not need to run `make install` first.
@@ -294,16 +294,16 @@ Available Commands:
   web         Launches web server
 
 Flags:
-  -h, --help                  help for bai2
-      --ignoreVersion         set to ignore bai file version in the header
-      --input string          bai2 report file
-      --strictControlTotals   reject files whose 49/98/99 totals do not match the body
-  -v, --version               version for bai2
+  -h, --help[=true|false]                  help for bai2
+      --ignoreVersion[=true|false]         set to ignore bai file version in the header
+      --input string                       bai2 report file (defaults to ./bai2.bin)
+      --strictControlTotals[=true|false]   reject files whose 49/98/99 totals do not match the body
+  -v, --version[=true|false]               version for bai2
 
 Use "bai2 [command] --help" for more information about a command.
 ```
 
-`parse`, `print`, and `format` auto-detect BAI2 vs BAI3 from the 01 version field. Use `bai2 --version` to print the build version.
+`parse`, `print`, and `format` auto-detect BAI2 vs BAI3 from the 01 version field. When `--input` is omitted, they read `./bai2.bin`. Use `bai2 --version` to print the build version.
 
 The command exits `0` when it succeeds. It exits `1` when it fails, including a parse error, a missing `--input` file, or a control-total mismatch with `--strictControlTotals`.
 
@@ -352,7 +352,7 @@ As part of Moov's initiative to offer open source fintech infrastructure, we hav
 
 - [Moov Fed](https://github.com/moov-io/fed) implements utility services for searching the United States Federal Reserve System such as ABA routing numbers, financial institution name lookup, and FedACH and Fedwire routing information.
 
-- [Moov Wire](https://github.com/moov-io/wire) implements an interface to write files for the Fedwire Funds Service, a real-time gross settlement funds transfer system operated by the United States Federal Reserve Banks.
+- [Moov Fedwire20022](https://github.com/moov-io/fedwire20022) implements ISO 20022 Fedwire messages for banks in the United States.
 
 - [Moov ACH](https://github.com/moov-io/ach) provides ACH file generation and parsing, supporting all Standard Entry Codes for the primary method of money movement throughout the United States.
 

@@ -9,6 +9,7 @@ import (
 	"github.com/spf13/cobra"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -148,4 +149,21 @@ func TestParse_NoInput(t *testing.T) {
 	_, err := executeCommand(rootCmd, "parse")
 	assert.Error(t, err)
 	assert.Contains(t, err.Error(), "invalid input file")
+}
+
+func TestResolveVersion(t *testing.T) {
+	withModuleVersion := func() (*debug.BuildInfo, bool) {
+		return &debug.BuildInfo{Main: debug.Module{Version: "v1.1.4"}}, true
+	}
+	withDevel := func() (*debug.BuildInfo, bool) {
+		return &debug.BuildInfo{Main: debug.Module{Version: "(devel)"}}, true
+	}
+	noInfo := func() (*debug.BuildInfo, bool) {
+		return nil, false
+	}
+
+	assert.Equal(t, "v1.2.0", resolveVersion("v1.2.0", withModuleVersion))
+	assert.Equal(t, "v1.1.4", resolveVersion("dev", withModuleVersion))
+	assert.Equal(t, "dev", resolveVersion("dev", withDevel))
+	assert.Equal(t, "dev", resolveVersion("dev", noInfo))
 }

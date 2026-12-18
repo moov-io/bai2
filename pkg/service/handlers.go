@@ -15,16 +15,16 @@ import (
 )
 
 func outputError(w http.ResponseWriter, code int, err error) {
-	w.WriteHeader(code)
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(code)
 	json.NewEncoder(w).Encode(map[string]interface{}{
 		"error": err.Error(),
 	})
 }
 
 func outputSuccess(w http.ResponseWriter, output string) {
-	w.WriteHeader(http.StatusOK)
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(map[string]interface{}{
 		"status": output,
 	})
@@ -54,14 +54,14 @@ func parseInputFromRequest(r *http.Request) (moovbai.File, error) {
 }
 
 func outputBufferToWriter(w http.ResponseWriter, f moovbai.File) {
-	w.WriteHeader(http.StatusOK)
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	w.WriteHeader(http.StatusOK)
 	w.Write([]byte(f.String()))
 }
 
 func outputJsonBufferToWriter(w http.ResponseWriter, f moovbai.File) {
-	w.WriteHeader(http.StatusOK)
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(f)
 }
 

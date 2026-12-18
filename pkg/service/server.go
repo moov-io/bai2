@@ -34,13 +34,15 @@ func (env *Environment) RunServers(await bool) func() {
 	}
 
 	return func() {
-		adminServer.Shutdown()
+		if adminServer != nil {
+			adminServer.Shutdown()
+		}
 		shutdownPublicServer()
 	}
 }
 
 func newTerminationListener() chan error {
-	errs := make(chan error)
+	errs := make(chan error, 3)
 	go func() {
 		c := make(chan os.Signal, 1)
 		signal.Notify(c, syscall.SIGINT, syscall.SIGTERM)
@@ -95,6 +97,7 @@ func bootAdminServer(errs chan<- error, logger log.Logger, config HTTPConfig) *a
 	})
 	if err != nil {
 		errs <- logger.Fatal().LogErrorf("problem creating admin server: %v", err).Err()
+		return nil
 	}
 
 	go func() {
