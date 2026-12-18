@@ -68,7 +68,7 @@ run: update build
 	./bin/bai2
 
 docker-run:
-	docker run -v ${PWD}/data:/data -v ${PWD}/configs:/configs --env APP_CONFIG="/configs/config.yml" -it --rm moov-io/bai2:${VERSION}
+	docker run -v ${PWD}/data:/data -v ${PWD}/configs:/configs --env APP_CONFIG="/configs/config.yml" -it --rm moov/bai2:${VERSION}
 
 test: update
 	go test -cover github.com/moov-io/bai2/...

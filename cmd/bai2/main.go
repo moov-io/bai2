@@ -12,6 +12,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 
 	"github.com/spf13/cobra"
 
@@ -123,7 +124,7 @@ var rootCmd = &cobra.Command{
 	Use:     "bai2",
 	Short:   "Parse, print, and format BAI2 and BAI3 reports",
 	Long:    "Parse, print, and format BAI2 and BAI3 reports",
-	Version: moovbai.Version,
+	Version: cliVersion(),
 	PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
 		isWeb := false
 		cmdNames := make([]string, 0)
@@ -164,7 +165,7 @@ func initRootCmd() {
 	WebCmd.Flags().BoolP("test", "t", false, "test server")
 
 	rootCmd.SilenceUsage = true
-	rootCmd.PersistentFlags().StringVar(&documentFileName, "input", "", "bai2 report file")
+	rootCmd.PersistentFlags().StringVar(&documentFileName, "input", "", "bai2 report file (defaults to ./bai2.bin)")
 	rootCmd.PersistentFlags().BoolVar(&ignoreVersion, "ignoreVersion", false, "set to ignore bai file version in the header")
 	rootCmd.PersistentFlags().BoolVar(&strictControlTotals, "strictControlTotals", false, "reject files whose 49/98/99 totals do not match the body")
 	rootCmd.AddCommand(WebCmd)
@@ -186,4 +187,20 @@ func main() {
 	if err := rootCmd.Execute(); err != nil {
 		os.Exit(1)
 	}
+}
+
+func cliVersion() string {
+	return resolveVersion(moovbai.Version, debug.ReadBuildInfo)
+}
+
+func resolveVersion(buildVersion string, readInfo func() (*debug.BuildInfo, bool)) string {
+	if buildVersion != "" && buildVersion != "dev" {
+		return buildVersion
+	}
+	if readInfo != nil {
+		if info, ok := readInfo(); ok && info != nil && info.Main.Version != "" && info.Main.Version != "(devel)" {
+			return info.Main.Version
+		}
+	}
+	return buildVersion
 }
