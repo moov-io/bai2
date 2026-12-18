@@ -41,6 +41,8 @@ github.com/markbates/pkger v0.17.1 h1:/MKEtWqtc0mZvu9OinB9UzVN9iYCwLWuyUv4Bw+PCn
 github.com/markbates/pkger v0.17.1/go.mod h1:0JoVlrol20BSywW79rN3kdFFsE5xYM+rSCQDXbLhiuI=
 github.com/moov-io/base v0.69.1 h1:Z9e4ZmLv3pF6GZq64kf4Y4DwjFJjQ+VXK2FIIKAEUHI=
 github.com/moov-io/base v0.69.1/go.mod h1:ZUyoJ7z+9CTM91d98dR2nWncL17MstbVHjK7vkU7SSs=
+github.com/moov-io/base v0.69.2 h1:mObPQHWg9CZMLIZFuyZwfKH879EpdbsCjgF4vLWnVFw=
+github.com/moov-io/base v0.69.2/go.mod h1:ZUyoJ7z+9CTM91d98dR2nWncL17MstbVHjK7vkU7SSs=
 github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 h1:C3w9PqII01/Oq1c1nUAm88MOHcQC9l5mIlSMApZMrHA=
 github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
 github.com/pandatix/go-abnf v0.5.5 h1:EXex5KkRQx4Dm6GnpAcQnIMBs9KiK0uf8p/wq+4t9PM=
