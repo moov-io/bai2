@@ -53,6 +53,7 @@ func TestScannerScanLine(t *testing.T) {
 		{name: "fixed length records without slash", input: "01,ab02,cd", limit: 5, want: []string{"01,ab/", "02,cd", ""}},
 		{name: "fixed length transaction record ends at limit", input: "16,a/     88,b/     ", limit: 10, want: []string{"16,a/", "88,b/"}},
 		{name: "fixed length transaction record with slash at limit", input: "16,abcd/16,efgh/", limit: 8, want: []string{"16,abcd/", "16,efgh/"}},
+		{name: "blanks before a fixed length record are not counted", input: "       16,ab/cdef16,gh", limit: 10, want: []string{"16,ab/cdef/", "16,gh"}},
 		{name: "non positive limit disables fixed length", input: "01,a/  02,b/", limit: -1, want: []string{"01,a/", "02,b/"}},
 	}
 
