@@ -206,7 +206,9 @@ func (r *File) Read(scan *util.Scanner) error {
 	sawHeader := false
 	sawTrailer := false
 
-	for line := scan.ScanLine(); line != ""; line = scan.ScanLine() {
+	useCurrentLine := false
+	for line := scan.ScanLine(useCurrentLine); line != ""; line = scan.ScanLine(useCurrentLine) {
+		useCurrentLine = false
 		if err := scan.Err(); err != nil {
 			return err
 		}
@@ -251,6 +253,9 @@ func (r *File) Read(scan *util.Scanner) error {
 			}
 
 			r.Banks = append(r.Banks, *newBank)
+
+			// The bank had no 98 record. Read the 02 record that follows it.
+			useCurrentLine = stoppedBeforeTrailer(scan.GetLine(), util.GroupHeaderCode)
 
 		case util.FileTrailerCode:
 			newRecord := fileTrailer{}

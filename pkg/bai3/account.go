@@ -201,7 +201,13 @@ func (r *Account) Read(scan *util.Scanner, useCurrentLine bool) error {
 		switch line[:2] {
 		case util.AccountIdentifierCode:
 			if find {
-				break
+				// The account has no 49 record. Close it here and leave the
+				// next 03 record for the caller, so that the next account
+				// starts with its own header and details.
+				if err := parseAccountIdentifier(rawData); err != nil {
+					return err
+				}
+				return nil
 			}
 
 			r.physicalRecordCount++
@@ -252,6 +258,18 @@ func (r *Account) Read(scan *util.Scanner, useCurrentLine bool) error {
 			r.physicalRecordCount += n
 			r.Details = append(r.Details, *detail)
 			useCurrentLine = true
+		case util.GroupHeaderCode, util.GroupTrailerCode:
+			if find {
+				// The account has no 49 record, and the group ends or a new
+				// group starts. Close the account and leave this record for
+				// the caller.
+				if err := parseAccountIdentifier(rawData); err != nil {
+					return err
+				}
+				return nil
+			}
+			return fmt.Errorf("ERROR parsing account on line %d (unable to read record type %s)", scan.GetLineIndex(), line[0:2])
+
 		default:
 			return fmt.Errorf("ERROR parsing account on line %d (unable to read record type %s)", scan.GetLineIndex(), line[0:2])
 

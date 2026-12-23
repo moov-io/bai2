@@ -7,6 +7,7 @@ package bai2
 import (
 	"bytes"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -171,4 +172,34 @@ func TestSumAccountTotal(t *testing.T) {
 	sum, err = account.SumDetailAmounts()
 	require.NoError(t, err)
 	require.Equal(t, "16443600", sum)
+}
+
+func TestFileMissingAccountTrailerBetweenAccounts(t *testing.T) {
+	raw := "01,122099999,123456789,040621,0200,1,,,2/\n" +
+		"02,031001234,122099999,1,040620,2359,,2/\n" +
+		"03,1111111111,,010,500000,,/\n" +
+		"16,165,100000,0,REF1,,FIRST ACCOUNT\n" +
+		"03,2222222222,,010,700000,,/\n" +
+		"16,165,200000,0,REF2,,SECOND ACCOUNT\n" +
+		"49,900000,3/\n" +
+		"98,1500000,2,7/\n" +
+		"99,1500000,1,9/\n"
+
+	scan := NewBai2Scanner(strings.NewReader(raw))
+	f := NewBai2()
+	require.NoError(t, f.Read(&scan))
+
+	require.Len(t, f.Groups, 1)
+	accounts := f.Groups[0].Accounts
+	require.Len(t, accounts, 2)
+
+	require.Equal(t, "1111111111", accounts[0].AccountNumber)
+	require.Len(t, accounts[0].Details, 1)
+	require.Equal(t, "REF1", accounts[0].Details[0].BankReferenceNumber)
+	require.Empty(t, accounts[0].AccountControlTotal)
+
+	require.Equal(t, "2222222222", accounts[1].AccountNumber)
+	require.Len(t, accounts[1].Details, 1)
+	require.Equal(t, "REF2", accounts[1].Details[0].BankReferenceNumber)
+	require.Equal(t, "900000", accounts[1].AccountControlTotal)
 }

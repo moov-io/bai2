@@ -198,7 +198,9 @@ func (r *Bai2) Read(scan *Bai2Scanner) error {
 	sawHeader := false
 	sawTrailer := false
 
-	for line := scan.ScanLine(); line != ""; line = scan.ScanLine() {
+	useCurrentLine := false
+	for line := scan.ScanLine(useCurrentLine); line != ""; line = scan.ScanLine(useCurrentLine) {
+		useCurrentLine = false
 		if err := scan.Err(); err != nil {
 			return err
 		}
@@ -243,6 +245,9 @@ func (r *Bai2) Read(scan *Bai2Scanner) error {
 			}
 
 			r.Groups = append(r.Groups, *newGroup)
+
+			// The group had no 98 record. Read the 02 record that follows it.
+			useCurrentLine = stoppedBeforeTrailer(scan.GetLine(), util.GroupHeaderCode)
 
 		case util.FileTrailerCode:
 			newRecord := fileTrailer{}
