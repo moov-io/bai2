@@ -99,6 +99,11 @@ func (b *Scanner) ScanLine(arg ...bool) string {
 			// On observing a newline character, check to see if we have a full record available for processing.
 			goto fullLine
 		default:
+			// Each physical record starts with its record code. Blank characters before the code are the
+			// padding of the previous record, so they are not part of this one.
+			if b.physicalRecordLength > 0 && physicalCount == 0 && unicode.IsSpace(r) {
+				continue
+			}
 			physicalCount++
 			b.currentLine.WriteString(char)
 		}

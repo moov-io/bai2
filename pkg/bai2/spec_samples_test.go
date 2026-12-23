@@ -239,6 +239,53 @@ func TestSpecPhysicalRecordLengthBlockedFile(t *testing.T) {
 	require.Equal(t, " DEALER PAYMENTS", file.Groups[0].Accounts[0].Details[0].Text)
 }
 
+func TestSpecPhysicalRecordLengthText(t *testing.T) {
+	// Section 2: text may contain commas and slashes, and fixed-length records
+	// are filled with blanks. The 80 characters of each record start at its
+	// record code, so text inside them must not start a new record.
+	pad := func(s string) string {
+		require.LessOrEqual(t, len(s), 80)
+		return s + strings.Repeat(" ", 80-len(s))
+	}
+
+	texts := []string{
+		"INCOMING WIRE FOR USD 1,516,250.00",
+		"INCOMING WIRE FOR USD 1,188,250.00",
+		"INCOMING WIRE VALUE DATE 06/15",
+	}
+	separators := map[string]string{"blocked": "", "LF": "\n", "CRLF": "\r\n"}
+
+	for name, separator := range separators {
+		for _, text := range texts {
+			t.Run(name+"/"+text, func(t *testing.T) {
+				records := []string{
+					"01,122099999,123456789,040621,0200,1,80,,2/",
+					"02,031001234,122099999,1,040620,2359,,2/",
+					"03,0975312468,,010,500000,,/",
+					"16,165,1500000,1,DD1620,," + text,
+					"16,165,1500000,1,DD1621,," + text,
+					"49,3500000,4/",
+					"98,3500000,1,6/",
+					"99,3500000,1,8/",
+				}
+				var raw strings.Builder
+				for _, record := range records {
+					raw.WriteString(pad(record) + separator)
+				}
+
+				scan := NewBai2Scanner(strings.NewReader(raw.String()))
+				file := NewBai2With(Options{StrictControlTotals: true})
+				require.NoError(t, file.Read(&scan))
+
+				details := file.Groups[0].Accounts[0].Details
+				require.Len(t, details, 2)
+				require.Equal(t, text, details[0].Text)
+				require.Equal(t, text, details[1].Text)
+			})
+		}
+	}
+}
+
 func TestMissingFileTrailer(t *testing.T) {
 	raw := "01,122099999,123456789,040621,0200,1,,,2/\n02,031001234,122099999,1,040620,2359,,2/\n"
 	scan := NewBai2Scanner(strings.NewReader(raw))

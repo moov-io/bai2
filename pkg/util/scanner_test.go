@@ -53,6 +53,7 @@ func TestScannerScanLine(t *testing.T) {
 		{name: "fixed length records without slash", input: "01,ab02,cd", limit: 5, want: []string{"01,ab/", "02,cd", ""}},
 		{name: "fixed length transaction record ends at limit", input: "16,a/     88,b/     ", limit: 10, want: []string{"16,a/", "88,b/"}},
 		{name: "fixed length transaction record with slash at limit", input: "16,abcd/16,efgh/", limit: 8, want: []string{"16,abcd/", "16,efgh/"}},
+		{name: "blanks before a fixed length record are not counted", input: "       16,ab/cdef16,gh", limit: 10, want: []string{"16,ab/cdef/", "16,gh"}},
 		{name: "non positive limit disables fixed length", input: "01,a/  02,b/", limit: -1, want: []string{"01,a/", "02,b/"}},
 	}
 
@@ -169,4 +170,21 @@ func TestScannerSkipPhysicalPaddingDisabled(t *testing.T) {
 
 	require.Equal(t, 3, count)
 	require.Equal(t, "x", s.ScanLine())
+}
+
+func TestScannerLeadingBlanksAreNotBuffered(t *testing.T) {
+	const limit = 80
+	blanks := strings.Repeat(" ", 1_000_000)
+
+	s := NewScanner(strings.NewReader(blanks + "02,a/"))
+	s.SetPhysicalRecordLength(limit)
+	require.Equal(t, "02,a/", s.ScanLine())
+	require.Less(t, s.currentLine.Cap(), 10*limit)
+
+	// only blanks
+	s = NewScanner(strings.NewReader(blanks))
+	s.SetPhysicalRecordLength(limit)
+	require.Empty(t, s.ScanLine())
+	require.NoError(t, s.Err())
+	require.Less(t, s.currentLine.Cap(), 10*limit)
 }
