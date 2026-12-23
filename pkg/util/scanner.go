@@ -100,10 +100,11 @@ func (b *Scanner) ScanLine(arg ...bool) string {
 			goto fullLine
 		default:
 			// Each physical record starts with its record code. Blank characters before the code are the
-			// padding of the previous record, so they do not count toward this one.
-			if physicalCount > 0 || !unicode.IsSpace(r) {
-				physicalCount++
+			// padding of the previous record, so they are not part of this one.
+			if b.physicalRecordLength > 0 && physicalCount == 0 && unicode.IsSpace(r) {
+				continue
 			}
+			physicalCount++
 			b.currentLine.WriteString(char)
 		}
 
