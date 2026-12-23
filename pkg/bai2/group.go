@@ -153,6 +153,7 @@ func (r *Group) Read(scan *Bai2Scanner, useCurrentLine bool) error {
 	}
 
 	var err error
+	headerSeen := false
 	for line := scan.ScanLine(useCurrentLine); line != ""; line = scan.ScanLine(useCurrentLine) {
 		useCurrentLine = false
 
@@ -163,6 +164,14 @@ func (r *Group) Read(scan *Bai2Scanner, useCurrentLine bool) error {
 
 		switch line[:2] {
 		case util.GroupHeaderCode:
+			if headerSeen {
+				// This group has no 98 record. Close it here and leave the
+				// next 02 record for the caller, so that each group keeps
+				// its own header fields and accounts.
+				return nil
+			}
+			headerSeen = true
+
 			newRecord := groupHeader{}
 			_, err = newRecord.parse(line)
 			if err != nil {
@@ -192,6 +201,9 @@ func (r *Group) Read(scan *Bai2Scanner, useCurrentLine bool) error {
 			}
 			r.Accounts = append(r.Accounts, *newAccount)
 
+			// The account had no 49 record. Read the record that follows it.
+			useCurrentLine = stoppedBeforeTrailer(scan.GetLine(), util.AccountIdentifierCode, util.GroupHeaderCode, util.GroupTrailerCode)
+
 		case util.GroupTrailerCode:
 			newRecord := groupTrailer{}
 			_, err = newRecord.parse(line)
@@ -214,4 +226,19 @@ func (r *Group) Read(scan *Bai2Scanner, useCurrentLine bool) error {
 		return err
 	}
 	return errors.New("missing group trailer (98)")
+}
+
+// stoppedBeforeTrailer reports whether the current record starts with one of the
+// given record codes. A reader uses this when an account or a group has no
+// trailer record and the next record belongs to the next envelope.
+func stoppedBeforeTrailer(line string, codes ...string) bool {
+	if len(line) < 2 {
+		return false
+	}
+	for _, code := range codes {
+		if line[:2] == code {
+			return true
+		}
+	}
+	return false
 }
