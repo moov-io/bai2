@@ -27,8 +27,10 @@ func WriteBuffer(total, buf *bytes.Buffer, input string, maxLen int64) {
 			if newSize > maxLen {
 				if !pending {
 					org := buf.String()
-					org = org[:len(org)-1] + "/" + "\n"
-					total.WriteString(org)
+					if len(org) > 0 {
+						org = org[:len(org)-1] + "/" + "\n"
+						total.WriteString(org)
+					}
 				} else {
 					buf.WriteString(newInput + "/" + "\n") // added new line
 					total.WriteString(buf.String())
