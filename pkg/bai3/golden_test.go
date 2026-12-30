@@ -174,6 +174,16 @@ func TestCreateFillsTrailers(t *testing.T) {
 	require.Equal(t, int64(1), f.NumberOfBanks)
 	require.Equal(t, int64(6), f.NumberOfRecords)
 	require.NoError(t, f.Validate())
+
+	f.Banks[0].Accounts[0].AccountControlTotal = ""
+	total, err := f.Banks[0].SumAccountControlTotals()
+	require.NoError(t, err)
+	require.Equal(t, "0", total)
+
+	f.Banks[0].BankControlTotal = ""
+	total, err = f.SumBankControlTotals()
+	require.NoError(t, err)
+	require.Equal(t, "0", total)
 }
 
 func TestFundsTypeDStillParsed(t *testing.T) {
