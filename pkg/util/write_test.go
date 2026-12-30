@@ -62,6 +62,13 @@ func TestWriteBuffer(t *testing.T) {
 			wantTotal: "16,/\n",
 		},
 		{name: "trailing empty field is preserved", initial: "16,", input: "a,", maxLen: 80, wantBuf: "16,a,"},
+		{
+			name:    "empty buffer overflow starts a continuation record",
+			initial: "",
+			input:   "ABCDEFGHIJ",
+			maxLen:  5,
+			wantBuf: "88,ABCDEFGHIJ",
+		},
 	}
 
 	for _, tt := range tests {

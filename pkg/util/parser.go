@@ -42,22 +42,16 @@ func getIndex(input string, opts ...bool) int {
 		return len(input)
 	}
 
-	// If a line is terminated with a `/` character and the terminator is BEFORE the next `,` character, return
-	// the index of the `/` character.
-	//
-	// If slash is allowed as a non-terminating character, this check is skipped.
-	if !allow_slash_as_character && index_slash > -1 && index_slash < index_comma {
-		return index_slash
+	// A comma is present. Return the nearest delimiter.
+	// The delimiters are the comma, the newline, and the slash when the slash ends the field.
+	index := index_comma
+	if index_newline > -1 && index_newline < index {
+		index = index_newline
 	}
-
-	// If a line is terminated with a `\n` character (and is NOT terminated with a `/` character, or if `/` is an allowed character)
-	// and the `\n` is BEFORE the next `,` character, return the index of the `\n` character.
-	if (index_slash < 0 || allow_slash_as_character) && index_newline > -1 && index_newline < index_comma {
-		return index_newline
+	if !allow_slash_as_character && index_slash > -1 && index_slash < index {
+		index = index_slash
 	}
-
-	// Otherwise, return the index of the next `,` character. Value will not be `-1` due to earlier function logic.
-	return index_comma
+	return index
 }
 
 func ReadField(input string, start int, opts ...bool) (string, int, error) {
