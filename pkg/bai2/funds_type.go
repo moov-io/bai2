@@ -110,7 +110,7 @@ func (f *FundsType) parse(data string) (int, error) {
 		read += size
 	}
 
-	f.TypeCode = FundsTypeCode(code)
+	f.TypeCode = FundsTypeCode(strings.ToUpper(code))
 
 	if f.TypeCode == FundsTypeS {
 

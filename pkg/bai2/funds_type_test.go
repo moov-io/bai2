@@ -147,6 +147,14 @@ func TestFundsType_Parse(t *testing.T) {
 			Output:        "S,10000,-20000,30000",
 		},
 		{
+			Input:         "s,10000,-20000,30000,",
+			IsReadErr:     false,
+			IsValidateErr: false,
+			CodeType:      FundsTypeS,
+			ReadSize:      21,
+			Output:        "S,10000,-20000,30000",
+		},
+		{
 			Input:         "V,040701,1300,",
 			IsReadErr:     false,
 			IsValidateErr: false,
@@ -169,6 +177,14 @@ func TestFundsType_Parse(t *testing.T) {
 			CodeType:      FundsTypeD,
 			ReadSize:      4,
 			Output:        "D,0",
+		},
+		{
+			Input:         "d,1,1,10000,",
+			IsReadErr:     false,
+			IsValidateErr: false,
+			CodeType:      FundsTypeD,
+			ReadSize:      12,
+			Output:        "D,1,1,10000",
 		},
 		{
 			Input:         "D/0,1,10000,2,10000,3,10000,4,10000,5,10000,",
