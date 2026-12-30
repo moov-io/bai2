@@ -128,7 +128,9 @@ func TestSumGroupControlTotals(t *testing.T) {
 	file.PhysicalRecordLength = 80
 	file.BlockSize = 1
 	file.VersionNumber = 2
-	file.Groups = append(file.Groups, group)
+	withoutTotal := group
+	withoutTotal.GroupControlTotal = ""
+	file.Groups = append(file.Groups, group, withoutTotal)
 	file.NumberOfRecords = file.SumRecords()
 
 	total, err := file.SumGroupControlTotals()

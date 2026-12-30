@@ -8,7 +8,6 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
-	"strconv"
 
 	"github.com/moov-io/bai2/pkg/util"
 )
@@ -145,15 +144,7 @@ func (a *Bai2) SumGroupControlTotals() (string, error) {
 	if err := a.Validate(); err != nil {
 		return "0", err
 	}
-	var sum int64
-	for _, group := range a.Groups {
-		amt, err := strconv.ParseInt(group.GroupControlTotal, 10, 64)
-		if err != nil {
-			return "0", err
-		}
-		sum += amt
-	}
-	return fmt.Sprint(sum), nil
+	return a.sumGroupControlTotals()
 }
 
 func (r *Bai2) String() string {

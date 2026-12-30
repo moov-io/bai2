@@ -95,6 +95,7 @@ func TestSumAccountControlTotals(t *testing.T) {
 		{AccountControlTotal: "100", AccountNumber: "9876543210"},
 		{AccountControlTotal: "-100", AccountNumber: "9876543210"},
 		{AccountControlTotal: "200", AccountNumber: "9876543210"},
+		{AccountNumber: "9876543210"},
 	}
 	total, err := group.SumAccountControlTotals()
 	require.NoError(t, err)

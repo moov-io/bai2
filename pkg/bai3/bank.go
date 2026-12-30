@@ -8,7 +8,6 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
-	"strconv"
 
 	"github.com/moov-io/bai2/pkg/util"
 )
@@ -102,15 +101,7 @@ func (a *Bank) SumAccountControlTotals() (string, error) {
 	if err := a.Validate(); err != nil {
 		return "0", err
 	}
-	var sum int64
-	for _, account := range a.Accounts {
-		amt, err := strconv.ParseInt(account.AccountControlTotal, 10, 64)
-		if err != nil {
-			return "0", err
-		}
-		sum += amt
-	}
-	return fmt.Sprint(sum), nil
+	return a.sumAccountControlTotals()
 }
 
 func (r *Bank) String(opts ...int64) string {
