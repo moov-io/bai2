@@ -286,6 +286,52 @@ func TestSpecPhysicalRecordLengthText(t *testing.T) {
 	}
 }
 
+func TestSpecPhysicalRecordLengthLongRecords(t *testing.T) {
+	// Records longer than the physical record length. Only the end of a physical
+	// record can end a record, not any position after the first 80 characters.
+	pad := func(s string) string {
+		return s + strings.Repeat(" ", (80-len(s)%80)%80)
+	}
+
+	prefix := "PAYMENT FOR THE CONSULTING SERVICES DELIVERED TO THE CUSTOMER "
+	texts := []string{
+		prefix + "VALUE DATE 12/31 REF 7",
+		prefix + "BRANCH A / BRANCH B",
+		prefix + "USD 1,188,250.00",
+	}
+	separators := map[string]string{"blocked": "", "LF": "\n", "CRLF": "\r\n"}
+
+	for name, separator := range separators {
+		for _, text := range texts {
+			t.Run(name+"/"+text, func(t *testing.T) {
+				records := []string{
+					"01,122099999,123456789,040621,0200,1,80,,2/",
+					"02,031001234,122099999,1,040620,2359,,2/",
+					"03,0975312468,USD,010,5000000,,,015,5000000,,,040,5000000,,,045,5000000,,,072,100049,,,074,0,,/",
+					"16,165,1500000,1,DD1620,," + text,
+					"49,21600049,3/",
+					"98,21600049,1,5/",
+					"99,21600049,1,7/",
+				}
+				var raw strings.Builder
+				for _, record := range records {
+					raw.WriteString(pad(record) + separator)
+				}
+
+				scan := NewBai2Scanner(strings.NewReader(raw.String()))
+				file := NewBai2With(Options{StrictControlTotals: true})
+				require.NoError(t, file.Read(&scan))
+
+				account := file.Groups[0].Accounts[0]
+				require.Len(t, account.Summaries, 6)
+				require.Equal(t, "100049", account.Summaries[4].Amount)
+				require.Len(t, account.Details, 1)
+				require.Equal(t, text, account.Details[0].Text)
+			})
+		}
+	}
+}
+
 func TestMissingFileTrailer(t *testing.T) {
 	raw := "01,122099999,123456789,040621,0200,1,,,2/\n02,031001234,122099999,1,040620,2359,,2/\n"
 	scan := NewBai2Scanner(strings.NewReader(raw))

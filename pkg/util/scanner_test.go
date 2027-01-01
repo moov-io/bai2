@@ -54,6 +54,13 @@ func TestScannerScanLine(t *testing.T) {
 		{name: "fixed length transaction record ends at limit", input: "16,a/     88,b/     ", limit: 10, want: []string{"16,a/", "88,b/"}},
 		{name: "fixed length transaction record with slash at limit", input: "16,abcd/16,efgh/", limit: 8, want: []string{"16,abcd/", "16,efgh/"}},
 		{name: "blanks before a fixed length record are not counted", input: "       16,ab/cdef16,gh", limit: 10, want: []string{"16,ab/cdef/", "16,gh"}},
+		{name: "slash in text past the limit", input: "16,abcdefgh 12/31 x\n49,1/", limit: 10, want: []string{"16,abcdefgh 12/31 x/", "49,1/"}},
+		{name: "slash and blank in text past the limit", input: "88,abcdefgh A / B\n49,1/", limit: 10, want: []string{"88,abcdefgh A / B/", "49,1/"}},
+		{name: "record code in text past the limit", input: "16,abcdefgh 1,188,250\n49,1/", limit: 10, want: []string{"16,abcdefgh 1,188,250/", "49,1/"}},
+		{name: "record code at the end of a field past the limit", input: "03,1,,010,500049,,/\n49,1/", limit: 10, want: []string{"03,1,,010,500049,,/", "49,1/"}},
+		{name: "text on the next line starts a new physical record", input: "16,abcd\nefgh/ijk\n49,1/", limit: 10, want: []string{"16,abcdefgh/ijk/", "49,1/"}},
+		{name: "text over two fixed length records", input: "16,abcdefg h/ij     49,1/     ", limit: 10, want: []string{"16,abcdefg h/ij/", "49,1/"}},
+		{name: "slash terminated record over two fixed length records", input: "03,1,,010,5,,/      49,1/     ", limit: 10, want: []string{"03,1,,010,5,,/", "49,1/"}},
 		{name: "non positive limit disables fixed length", input: "01,a/  02,b/", limit: -1, want: []string{"01,a/", "02,b/"}},
 	}
 
