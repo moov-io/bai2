@@ -101,7 +101,7 @@ func (b *Scanner) ScanLine(arg ...bool) string {
 		default:
 			// Each physical record starts with its record code. Blank characters before the code are the
 			// padding of the previous record, so they are not part of this one.
-			if b.physicalRecordLength > 0 && physicalCount == 0 && unicode.IsSpace(r) {
+			if b.physicalRecordLength > 0 && b.currentLine.Len() == 0 && unicode.IsSpace(r) {
 				continue
 			}
 			physicalCount++
@@ -162,6 +162,8 @@ func (b *Scanner) ScanLine(arg ...bool) string {
 
 		// Here, the current line "continued" onto the next line without a delimiter and without a new record code on
 		// the subsequent line. Parse the next line as though it is a continuation of the current line.
+		// The next character is the first one of a new physical record.
+		physicalCount = 0
 		continue
 	}
 
