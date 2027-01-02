@@ -254,6 +254,14 @@ func TestX9RecordSamples(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, "399", det.TypeCode)
 	require.Equal(t, FundsType0, string(det.FundsType.TypeCode))
+
+	det = transactionDetail{}
+	_, err = det.parse("16,399,25000,s,1,2,3,REF,CUST,TEXT/")
+	require.NoError(t, err)
+	require.Equal(t, FundsTypeS, string(det.FundsType.TypeCode))
+	require.Equal(t, int64(2), det.FundsType.OneDayAmount)
+	require.Equal(t, "REF", det.BankReferenceNumber)
+	require.Equal(t, "TEXT", det.Text)
 }
 
 func TestFileMissingAccountTrailerBetweenAccounts(t *testing.T) {
